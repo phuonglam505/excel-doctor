@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- net6.0-windows Self-Contained chạy độc lập trên cả Windows 7 SP1, 8, 8.1, 10 và 11 không cần cài .NET -->
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ExcelDoctor</AssemblyName>
+    <RootNamespace>ExcelDoctor</RootNamespace>
+    <ApplicationIcon>..\assets\logo.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>4.0.0</Version>
+    <FileVersion>4.0.0.0</FileVersion>
+    <AssemblyVersion>4.0.0.0</AssemblyVersion>
+    <Product>Excel Doctor</Product>
+    <Company>hophuonglam@outlook.com</Company>
+    <Copyright>Copyright (C) hophuonglam@outlook.com</Copyright>
+    <Description>Excel Doctor - Sửa lỗi &amp; Tiện ích File Excel toàn diện</Description>
+    <NoWarn>$(NoWarn);NETSDK1138</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\assets\logo.ico" Link="Assets\logo.ico" />
+    <Resource Include="..\assets\logo_header.png" Link="Assets\logo_header.png" />
+    <Resource Include="..\assets\logo.png" Link="Assets\logo.png" />
+  </ItemGroup>
+
+</Project>

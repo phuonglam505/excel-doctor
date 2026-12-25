@@ -1,0 +1,38 @@
+# Build outputs & compiled binaries (distributed via GitHub Releases)
+dist/
+dist-cs/
+dist-rust/
+dist-standalone/
+dist-win7/
+build/
+
+# Rust build artifacts
+ExcelDoctorRs/target/
+
+# .NET build artifacts
+ExcelDoctorCs/bin/
+ExcelDoctorCs/obj/
+*.user
+*.suo
+.vs/
+
+# Legacy prototypes & local test environments (kept local, excluded from clean repo)
+.venv/
+__pycache__/
+*.pyc
+ExcelDoctorCpp/
+excel_fixer/
+tests/
+build_cpp.bat
+build_exe.bat
+run.bat
+cli.py
+main.py
+ExcelDoctor.spec
+requirements.txt
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

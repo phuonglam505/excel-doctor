@@ -1,0 +1,1254 @@
+import { ComboBox, CheckBox, Slider, ScrollView, TextEdit } from "std-widgets.slint";
+
+export struct BreakdownRow {
+    label: string,
+    size_text: string,
+    ratio: float,
+    bar_color: color,
+}
+
+export struct SheetRow {
+    name: string,
+    info: string,
+    hidden_badge: string,
+    selected: bool,
+}
+
+component ActionBtn inherits Rectangle {
+    in property <string> label;
+    in property <string> icon_path: "";
+    in property <color> bg: #107C41;
+    in property <color> bg_hover: #0B6333;
+    in property <color> fg: #FFFFFF;
+    in property <color> border_col: transparent;
+    in property <length> border_w: 0px;
+    in property <bool> enabled: true;
+    in property <length> btn_height: 36px;
+    in property <length> font_sz: 13px;
+    callback clicked();
+
+    height: root.btn_height;
+    horizontal-stretch: 0;
+    border-radius: 8px;
+    border-width: root.border_w;
+    border-color: root.enabled ? root.border_col : #E2E8F0;
+    background: !root.enabled ? #E2E8F0 : (ta.has-hover ? root.bg_hover : root.bg);
+    animate background { duration: 120ms; }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 7px;
+
+        if root.icon_path != "": Path {
+            width: 14px;
+            height: 14px;
+            viewbox-x: 0;
+            viewbox-y: 0;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: root.icon_path;
+            fill: root.enabled ? root.fg : #94A3B8;
+            y: (parent.height - self.height) / 2;
+        }
+
+        Text {
+            text: root.label;
+            color: root.enabled ? root.fg : #94A3B8;
+            font-size: root.font_sz;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component PresetPill inherits Rectangle {
+    in property <string> label;
+    in property <string> icon_path;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 34px;
+    border-radius: 7px;
+    border-width: root.active ? 1.8px : 1px;
+    border-color: root.active ? #10B981 : (ta.has-hover ? #10B981 : #CBD5E1);
+    background: root.active ? #ECFDF5 : (ta.has-hover ? #F0FDF4 : #F8FAFC);
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 5px;
+
+        Path {
+            width: 12px;
+            height: 12px;
+            viewbox-x: 0;
+            viewbox-y: 0;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: root.icon_path;
+            fill: root.active ? #107C41 : #334155;
+            y: (parent.height - self.height) / 2;
+        }
+
+        Text {
+            text: root.label;
+            color: root.active ? #107C41 : #1E293B;
+            font-size: 12px;
+            font-weight: root.active ? 700 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component SubTabPill inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 32px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: root.active ? #2563EB : #CBD5E1;
+    background: root.active ? #2563EB : (ta.has-hover ? #E2E8F0 : #F1F5F9);
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        alignment: center;
+        Text {
+            text: root.label;
+            color: root.active ? #FFFFFF : #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component KpiCard inherits Rectangle {
+    in property <string> title;
+    in property <string> value: "—";
+    in property <color> value_color: #0F172A;
+
+    background: #FFFFFF;
+    border-radius: 11px;
+    border-width: 1px;
+    border-color: #E2E8F0;
+    drop-shadow-blur: 10px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: #0F172A12;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 4px;
+        Text {
+            text: root.title;
+            font-size: 11.5px;
+            color: #64748B;
+            overflow: elide;
+        }
+        Text {
+            text: root.value;
+            font-size: 16px;
+            font-weight: 700;
+            color: root.value_color;
+            overflow: elide;
+        }
+    }
+}
+
+component ToolCard inherits Rectangle {
+    in property <string> title;
+    in property <string> desc;
+    in property <string> btn_label;
+    in property <string> icon_path;
+    in property <color> badge_bg;
+    in property <color> badge_fg;
+    in property <bool> is_blue: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    background: #FFFFFF;
+    min-height: 158px;
+    vertical-stretch: 0;
+    border-radius: 11px;
+    border-width: 1px;
+    border-color: #E2E8F0;
+    drop-shadow-blur: 10px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: #0F172A12;
+
+    VerticalLayout {
+        padding: 15px;
+        spacing: 10px;
+
+        HorizontalLayout {
+            spacing: 10px;
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+                background: root.badge_bg;
+                Path {
+                    width: 18px;
+                    height: 18px;
+                    x: 9px;
+                    y: 9px;
+                    viewbox-x: 0;
+                    viewbox-y: 0;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    commands: root.icon_path;
+                    fill: root.badge_fg;
+                }
+            }
+            Text {
+                text: root.title;
+                font-size: 13.5px;
+                font-weight: 700;
+                color: #0F172A;
+                vertical-alignment: center;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+        }
+
+        Text {
+            text: root.desc;
+            font-size: 12px;
+            color: #64748B;
+            wrap: word-wrap;
+            vertical-stretch: 1;
+        }
+
+        ActionBtn {
+            horizontal-stretch: 1;
+            label: root.btn_label;
+            bg: root.is_blue ? #2563EB : #107C41;
+            bg_hover: root.is_blue ? #1D4ED8 : #0B6333;
+            enabled: root.enabled;
+            btn_height: 35px;
+            clicked => { root.clicked(); }
+        }
+    }
+}
+
+component FluentProgress inherits Rectangle {
+    in property <float> progress: 0.0; // 0..100
+    height: 9px;
+    border-radius: 4.5px;
+    background: #E2E8F0;
+    clip: true;
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        width: parent.width * Math.clamp(root.progress / 100.0, 0.0, 1.0);
+        border-radius: 4.5px;
+        background: #107C41;
+        animate width { duration: 140ms; }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: root.t_win_title;
+    icon: @image-url("../../assets/logo_header.png");
+    default-font-family: "Segoe UI";
+    preferred-width: 1366px;
+    preferred-height: 820px;
+    min-width: 1080px;
+    min-height: 680px;
+    background: #F1F5F9;
+
+    // Navigation & State
+    in-out property <int> active_tab: 0;
+    in-out property <int> active_sub_tab: 0;
+    in-out property <int> active_preset: 1;
+    in-out property <int> recommended_preset: -1;
+    in-out property <int> lang_index: 0;
+    in-out property <[string]> lang_names: [
+        "Tiếng Việt", "English", "中文 (简体)", "日本語",
+        "한국어", "Français", "Deutsch", "Español"
+    ];
+    in-out property <bool> is_busy: false;
+    in-out property <bool> has_file: false;
+    in-out property <bool> has_output: false;
+    in-out property <bool> has_tool_output: false;
+
+    // File & KPI Data
+    in-out property <string> file_path_display;
+    in-out property <string> kpi_size_val: "—";
+    in-out property <string> kpi_images_val: "—";
+    in-out property <string> kpi_objects_val: "—";
+    in-out property <string> kpi_bloat_val: "—";
+    in-out property <[BreakdownRow]> breakdown_rows: [];
+    in-out property <[SheetRow]> sheet_rows: [];
+    in-out property <string> diagnostics_text;
+    in-out property <string> single_log_text;
+    in-out property <string> status_text;
+    in-out property <float> single_progress: 0.0;
+    in-out property <string> result_banner_text: "";
+
+    // Batch Data
+    in-out property <string> batch_log_text;
+    in-out property <float> batch_progress: 0.0;
+    in-out property <bool> has_batch_files: false;
+
+    // Tools Data
+    in-out property <string> tool_file_status;
+    in-out property <string> tool_log_text;
+
+    // Cleaning Options (two-way bound with Rust)
+    in-out property <bool> opt_compress_images: true;
+    in-out property <int> opt_max_dim_idx: 3;
+    in-out property <[string]> dim_choices: ["800", "1024", "1280", "1600", "2048", "0 (Giữ nguyên)"];
+    in-out property <float> opt_jpeg_quality: 75;
+    in-out property <bool> opt_convert_png: true;
+    in-out property <bool> opt_rm_phantom: true;
+    in-out property <bool> opt_rm_shapes: false;
+    in-out property <bool> opt_rm_drawings: false;
+    in-out property <bool> opt_rm_controls: false;
+    in-out property <bool> opt_rm_ole: false;
+    in-out property <bool> opt_trim_cells: true;
+    in-out property <bool> opt_clean_styles: true;
+    in-out property <bool> opt_clean_strings: true;
+    in-out property <bool> opt_clean_names: true;
+    in-out property <bool> opt_clean_printer: true;
+    in-out property <bool> opt_clean_calc: true;
+    in-out property <bool> opt_clean_cxml: false;
+    in-out property <bool> opt_rm_comments: false;
+
+    // Localized Strings
+    in-out property <string> t_win_title: "Excel Doctor v5.0 — Sửa lỗi & Tiện ích File Excel (© hophuonglam@outlook.com)";
+    in-out property <string> t_hdr_title: "Excel Doctor — Sửa lỗi & Tiện ích File Excel toàn diện";
+    in-out property <string> t_hdr_sub: "Kéo thả file .xlsx / .xlsm vào cửa sổ • Lõi Rust tốc độ cao • An toàn, không ghi đè file gốc";
+    in-out property <string> t_footer: "© Bản quyền thuộc về: hophuonglam@outlook.com   |   Excel Doctor v5.0 (Native Rust Edition)";
+    in-out property <string> t_tab_single: "Phân tích & Sửa file";
+    in-out property <string> t_tab_batch: "Xử lý hàng loạt";
+    in-out property <string> t_tab_tools: "Tiện ích Excel";
+    in-out property <string> t_btn_pick: "Chọn file Excel";
+    in-out property <string> t_btn_autorec: "Áp dụng Đề xuất Thông minh";
+    in-out property <string> t_kpi_size: "Dung lượng gốc";
+    in-out property <string> t_kpi_images: "Hình ảnh (xl/media)";
+    in-out property <string> t_kpi_objects: "Shapes / Ẩn (0x0)";
+    in-out property <string> t_kpi_bloat: "Ô thừa / Styles (xf)";
+    in-out property <string> t_breakdown_title: "Phân bổ dung lượng thành phần bên trong file (OOXML)";
+    in-out property <string> t_breakdown_empty: "Chọn hoặc kéo thả file Excel để xem phân tích chi tiết tỷ trọng các thành phần...";
+    in-out property <string> t_sub_diag: "Chẩn đoán & Đề xuất";
+    in-out property <string> t_sub_sheets: "Chi tiết từng Sheet";
+    in-out property <string> t_sub_log: "Nhật ký xử lý";
+    in-out property <string> t_right_title: "Đề xuất thông minh & Tùy chọn tối ưu hóa";
+    in-out property <string> t_preset_safe: "An toàn";
+    in-out property <string> t_preset_bal: "Cân bằng";
+    in-out property <string> t_preset_max: "Siêu nhẹ";
+    in-out property <string> t_preset_data: "Chỉ giữ bảng";
+    in-out property <string> t_preset_hint: "";
+    in-out property <string> t_sec1: "1. Nén hình ảnh đính kèm (xl/media)";
+    in-out property <string> t_chk_img: "";
+    in-out property <string> t_lbl_dim: "";
+    in-out property <string> t_lbl_qual_prefix: "Chất lượng JPEG:";
+    in-out property <string> t_chk_png: "";
+    in-out property <string> t_sec2: "2. Xóa Objects / Shapes / Controls / OLE";
+    in-out property <string> t_chk_phantom: "";
+    in-out property <string> t_chk_shapes: "";
+    in-out property <string> t_chk_drawings: "";
+    in-out property <string> t_chk_controls: "";
+    in-out property <string> t_chk_ole: "";
+    in-out property <string> t_sec3: "3. Vùng định dạng thừa & Styles";
+    in-out property <string> t_chk_trim: "";
+    in-out property <string> t_chk_styles: "";
+    in-out property <string> t_chk_strings: "";
+    in-out property <string> t_sec4: "4. Dữ liệu rác hệ thống & Khác";
+    in-out property <string> t_chk_names: "";
+    in-out property <string> t_chk_printer: "";
+    in-out property <string> t_chk_calc: "";
+    in-out property <string> t_chk_cxml: "";
+    in-out property <string> t_chk_comments: "";
+    in-out property <string> t_btn_run: "Bắt đầu Sửa lỗi & Tối ưu";
+    in-out property <string> t_btn_open_file: "Mở file";
+    in-out property <string> t_btn_open_folder: "Mở thư mục";
+    in-out property <string> t_batch_files: "Thêm nhiều file";
+    in-out property <string> t_batch_folder: "Thêm cả thư mục";
+    in-out property <string> t_batch_clear: "Xóa danh sách";
+    in-out property <string> t_batch_run: "Chạy tối ưu tất cả";
+    in-out property <string> t_batch_preset: "Mức tối ưu áp dụng cho cả danh sách:";
+    in-out property <string> t_tools_log_hdr: "";
+    in-out property <string> t_tool_open_out: "Mở kết quả / Thư mục";
+    in-out property <string> t_tool_title_0;
+    in-out property <string> t_tool_desc_0;
+    in-out property <string> t_tool_btn_0;
+    in-out property <string> t_tool_title_1;
+    in-out property <string> t_tool_desc_1;
+    in-out property <string> t_tool_btn_1;
+    in-out property <string> t_tool_title_2;
+    in-out property <string> t_tool_desc_2;
+    in-out property <string> t_tool_btn_2;
+    in-out property <string> t_tool_title_3;
+    in-out property <string> t_tool_desc_3;
+    in-out property <string> t_tool_btn_3;
+    in-out property <string> t_tool_title_4;
+    in-out property <string> t_tool_desc_4;
+    in-out property <string> t_tool_btn_4;
+    in-out property <string> t_tool_title_5;
+    in-out property <string> t_tool_desc_5;
+    in-out property <string> t_tool_btn_5;
+
+    // Callbacks
+    callback lang_changed(int);
+    callback pick_file_clicked();
+    callback apply_recommended_clicked();
+    callback preset_clicked(int);
+    callback custom_option_changed();
+    callback sheet_toggled(int, bool);
+    callback run_single_clicked();
+    callback open_output_file_clicked();
+    callback open_output_folder_clicked();
+    callback batch_add_files_clicked();
+    callback batch_add_folder_clicked();
+    callback batch_clear_clicked();
+    callback batch_run_clicked();
+    callback run_tool_clicked(int);
+    callback tool_open_output_clicked();
+
+    VerticalLayout {
+        spacing: 0px;
+
+        // ==================== HEADER BAR ====================
+        Rectangle {
+            background: #FFFFFF;
+            height: 68px;
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                width: parent.width;
+                background: #E2E8F0;
+            }
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 12px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 14px;
+                    Image {
+                        source: @image-url("../../assets/logo_header.png");
+                        width: 44px;
+                        height: 44px;
+                        y: (parent.height - self.height) / 2;
+                        image-fit: contain;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Text {
+                            text: root.t_hdr_title;
+                            font-size: 18px;
+                            font-weight: 700;
+                            color: #0F172A;
+                        }
+                        Text {
+                            text: root.t_hdr_sub;
+                            font-size: 12px;
+                            color: #64748B;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+                    ActionBtn {
+                        label: root.t_tab_single;
+                        icon_path: "M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41-1.41z";
+                        bg: root.active_tab == 0 ? #107C41 : #F1F5F9;
+                        bg_hover: root.active_tab == 0 ? #0B6333 : #E2E8F0;
+                        fg: root.active_tab == 0 ? #FFFFFF : #1E293B;
+                        border_col: root.active_tab == 0 ? transparent : #CBD5E1;
+                        border_w: root.active_tab == 0 ? 0px : 1px;
+                        enabled: !root.is_busy;
+                        y: (parent.height - self.height) / 2;
+                        clicked => { root.active_tab = 0; }
+                    }
+                    ActionBtn {
+                        label: root.t_tab_batch;
+                        icon_path: "M16,1H4C2.9,1 2,1.9 2,3v14h2V3h12V1z M19,5H8C6.9,5 6,5.9 6,7v14c0,1.1 0.9,2 2,2h11c1.1,0 2-0.9 2-2V7C21,5.9 20.1,5 19,5z M19,21H8V7h11V21z";
+                        bg: root.active_tab == 1 ? #107C41 : #F1F5F9;
+                        bg_hover: root.active_tab == 1 ? #0B6333 : #E2E8F0;
+                        fg: root.active_tab == 1 ? #FFFFFF : #1E293B;
+                        border_col: root.active_tab == 1 ? transparent : #CBD5E1;
+                        border_w: root.active_tab == 1 ? 0px : 1px;
+                        enabled: !root.is_busy;
+                        y: (parent.height - self.height) / 2;
+                        clicked => { root.active_tab = 1; }
+                    }
+                    ActionBtn {
+                        label: root.t_tab_tools;
+                        icon_path: "M3,3h8v8H3V3z M13,3h8v8h-8V3z M3,13h8v8H3V13z M13,13h8v8h-8V13z";
+                        bg: root.active_tab == 2 ? #107C41 : #F1F5F9;
+                        bg_hover: root.active_tab == 2 ? #0B6333 : #E2E8F0;
+                        fg: root.active_tab == 2 ? #FFFFFF : #1E293B;
+                        border_col: root.active_tab == 2 ? transparent : #CBD5E1;
+                        border_w: root.active_tab == 2 ? 0px : 1px;
+                        enabled: !root.is_busy;
+                        y: (parent.height - self.height) / 2;
+                        clicked => { root.active_tab = 2; }
+                    }
+                    ComboBox {
+                        width: 132px;
+                        height: 36px;
+                        y: (parent.height - self.height) / 2;
+                        model: root.lang_names;
+                        current-index <=> root.lang_index;
+                        selected(_) => { root.lang_changed(self.current-index); }
+                    }
+                }
+            }
+        }
+
+        // ==================== BODY AREA ====================
+        Rectangle {
+            vertical-stretch: 1;
+            background: #F1F5F9;
+
+            // ---------------- VIEW 0: SINGLE FILE ----------------
+            if root.active_tab == 0: VerticalLayout {
+                padding: 14px;
+                spacing: 12px;
+
+                // Top File Bar
+                Rectangle {
+                    height: 60px;
+                    background: #FFFFFF;
+                    border-radius: 11px;
+                    border-width: 1px;
+                    border-color: #E2E8F0;
+                    drop-shadow-blur: 10px;
+                    drop-shadow-offset-y: 2px;
+                    drop-shadow-color: #0F172A12;
+
+                    HorizontalLayout {
+                        padding: 12px;
+                        spacing: 14px;
+                        ActionBtn {
+                            label: root.t_btn_pick;
+                            icon_path: "M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2-0.9 2-2V8c0-1.1-0.9-2-2-2h-8l-2-2z";
+                            bg: #2563EB;
+                            bg_hover: #1D4ED8;
+                            enabled: !root.is_busy;
+                            clicked => { root.pick_file_clicked(); }
+                        }
+                        Text {
+                            text: root.file_path_display;
+                            color: root.has_file ? #0F172A : #64748B;
+                            font-size: 13px;
+                            font-weight: root.has_file ? 600 : 400;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                        }
+                        ActionBtn {
+                            label: root.t_btn_autorec;
+                            icon_path: "M12,2L14.8,9.2L22,12L14.8,14.8L12,22L9.2,14.8L2,12L9.2,9.2Z";
+                            bg: #107C41;
+                            bg_hover: #0B6333;
+                            enabled: root.has_file && !root.is_busy;
+                            clicked => { root.apply_recommended_clicked(); }
+                        }
+                    }
+                }
+
+                // 2-Column Dashboard
+                HorizontalLayout {
+                    spacing: 12px;
+                    vertical-stretch: 1;
+
+                    // LEFT COLUMN (~56%)
+                    VerticalLayout {
+                        horizontal-stretch: 56;
+                        spacing: 12px;
+
+                        // 4 KPI Cards
+                        HorizontalLayout {
+                            spacing: 10px;
+                            KpiCard { horizontal-stretch: 1; title: root.t_kpi_size; value: root.kpi_size_val; value_color: #0F172A; }
+                            KpiCard { horizontal-stretch: 1; title: root.t_kpi_images; value: root.kpi_images_val; value_color: #2563EB; }
+                            KpiCard { horizontal-stretch: 1; title: root.t_kpi_objects; value: root.kpi_objects_val; value_color: #D97706; }
+                            KpiCard { horizontal-stretch: 1; title: root.t_kpi_bloat; value: root.kpi_bloat_val; value_color: #7C3AED; }
+                        }
+
+                        // Breakdown Card
+                        Rectangle {
+                            background: #FFFFFF;
+                            border-radius: 11px;
+                            border-width: 1px;
+                            border-color: #E2E8F0;
+                            drop-shadow-blur: 10px;
+                            drop-shadow-offset-y: 2px;
+                            drop-shadow-color: #0F172A12;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 8px;
+                                Text {
+                                    text: root.t_breakdown_title;
+                                    font-size: 13.5px;
+                                    font-weight: 700;
+                                    color: #0F172A;
+                                }
+                                if root.breakdown_rows.length == 0: Text {
+                                    text: root.t_breakdown_empty;
+                                    font-size: 12.5px;
+                                    color: #64748B;
+                                }
+                                for row in root.breakdown_rows: HorizontalLayout {
+                                    spacing: 10px;
+                                    height: 20px;
+                                    Text {
+                                        width: 195px;
+                                        text: row.label;
+                                        font-size: 12px;
+                                        color: #1E293B;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                        height: 9px;
+                                        y: 5.5px;
+                                        border-radius: 4.5px;
+                                        background: #E2E8F0;
+                                        clip: true;
+                                        Rectangle {
+                                            x: 0px;
+                                            y: 0px;
+                                            height: parent.height;
+                                            width: Math.max(8px, parent.width * Math.clamp(row.ratio, 0.0, 1.0));
+                                            border-radius: 4.5px;
+                                            background: row.bar_color;
+                                        }
+                                    }
+                                    Text {
+                                        width: 122px;
+                                        text: row.size_text;
+                                        font-size: 11.5px;
+                                        color: #475569;
+                                        horizontal-alignment: right;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Sub-tabs Card
+                        Rectangle {
+                            vertical-stretch: 1;
+                            background: #FFFFFF;
+                            border-radius: 11px;
+                            border-width: 1px;
+                            border-color: #E2E8F0;
+                            drop-shadow-blur: 10px;
+                            drop-shadow-offset-y: 2px;
+                            drop-shadow-color: #0F172A12;
+
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 10px;
+
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    alignment: start;
+                                    SubTabPill { label: root.t_sub_diag; active: root.active_sub_tab == 0; clicked => { root.active_sub_tab = 0; } }
+                                    SubTabPill { label: root.t_sub_sheets; active: root.active_sub_tab == 1; clicked => { root.active_sub_tab = 1; } }
+                                    SubTabPill { label: root.t_sub_log; active: root.active_sub_tab == 2; clicked => { root.active_sub_tab = 2; } }
+                                }
+
+                                if root.active_sub_tab == 0: Rectangle {
+                                    vertical-stretch: 1;
+                                    background: #F8FAFC;
+                                    border-radius: 8px;
+                                    border-width: 1px;
+                                    border-color: #E2E8F0;
+                                    ScrollView {
+                                        width: 100%;
+                                        height: 100%;
+                                        VerticalLayout {
+                                            padding: 12px;
+                                            Text {
+                                                text: root.diagnostics_text;
+                                                font-size: 12.5px;
+                                                color: #0F172A;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if root.active_sub_tab == 1: Rectangle {
+                                    vertical-stretch: 1;
+                                    background: #F8FAFC;
+                                    border-radius: 8px;
+                                    border-width: 1px;
+                                    border-color: #E2E8F0;
+                                    ScrollView {
+                                        width: 100%;
+                                        height: 100%;
+                                        VerticalLayout {
+                                            padding: 10px;
+                                            spacing: 6px;
+                                            alignment: start;
+                                            if root.sheet_rows.length == 0: Text {
+                                                text: "—";
+                                                color: #64748B;
+                                                font-size: 12.5px;
+                                            }
+                                            for sh[idx] in root.sheet_rows: Rectangle {
+                                                height: 36px;
+                                                background: #FFFFFF;
+                                                border-radius: 7px;
+                                                border-width: 1px;
+                                                border-color: #E2E8F0;
+                                                HorizontalLayout {
+                                                    padding-left: 10px;
+                                                    padding-right: 10px;
+                                                    spacing: 10px;
+                                                    CheckBox {
+                                                        text: sh.name;
+                                                        checked: sh.selected;
+                                                        toggled => { root.sheet_toggled(idx, self.checked); }
+                                                    }
+                                                    if sh.hidden_badge != "": Rectangle {
+                                                        height: 20px;
+                                                        y: 8px;
+                                                        border-radius: 5px;
+                                                        background: #FEF3C7;
+                                                        HorizontalLayout {
+                                                            padding-left: 7px;
+                                                            padding-right: 7px;
+                                                            Text {
+                                                                text: sh.hidden_badge;
+                                                                font-size: 11px;
+                                                                font-weight: 600;
+                                                                color: #B45309;
+                                                                vertical-alignment: center;
+                                                            }
+                                                        }
+                                                    }
+                                                    Text {
+                                                        text: sh.info;
+                                                        font-size: 11.5px;
+                                                        color: #64748B;
+                                                        vertical-alignment: center;
+                                                        horizontal-alignment: right;
+                                                        horizontal-stretch: 1;
+                                                        overflow: elide;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if root.active_sub_tab == 2: Rectangle {
+                                    vertical-stretch: 1;
+                                    background: #0F172A;
+                                    border-radius: 8px;
+                                    ScrollView {
+                                        width: 100%;
+                                        height: 100%;
+                                        VerticalLayout {
+                                            padding: 12px;
+                                            Text {
+                                                text: root.single_log_text;
+                                                font-family: "Consolas";
+                                                font-size: 12.5px;
+                                                color: #E2E8F0;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // RIGHT COLUMN (~44%): SMART PRESETS + TECHNICAL OPTIONS + ACTIONS
+                    Rectangle {
+                        horizontal-stretch: 44;
+                        background: #FFFFFF;
+                        border-radius: 11px;
+                        border-width: 1px;
+                        border-color: #E2E8F0;
+                        drop-shadow-blur: 10px;
+                        drop-shadow-offset-y: 2px;
+                        drop-shadow-color: #0F172A12;
+
+                        VerticalLayout {
+                            padding: 15px;
+                            spacing: 8px;
+
+                            Text {
+                                text: root.t_right_title;
+                                font-size: 14.5px;
+                                font-weight: 700;
+                                color: #0F172A;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                PresetPill {
+                                    horizontal-stretch: 1;
+                                    label: root.recommended_preset == 0 ? "★ " + root.t_preset_safe : root.t_preset_safe;
+                                    icon_path: "M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16-1.26 9-6.45 9-12V5l-9-4z";
+                                    active: root.active_preset == 0;
+                                    clicked => { root.preset_clicked(0); }
+                                }
+                                PresetPill {
+                                    horizontal-stretch: 1;
+                                    label: root.recommended_preset == 1 ? "★ " + root.t_preset_bal : root.t_preset_bal;
+                                    icon_path: "M3,17v2h6v-2H3z M3,5v2h10V5H3z M13,21v-2h8v-2h-8v-2h-2v6H13z M7,9v2H3v2h4v2h2V9H7z M21,13v-2H11v2H21z M15,9h2V7h4V5h-4V3h-2V9z";
+                                    active: root.active_preset == 1;
+                                    clicked => { root.preset_clicked(1); }
+                                }
+                                PresetPill {
+                                    horizontal-stretch: 1;
+                                    label: root.recommended_preset == 2 ? "★ " + root.t_preset_max : root.t_preset_max;
+                                    icon_path: "M7,2v11h3v9l7-12h-4l4-8z";
+                                    active: root.active_preset == 2;
+                                    clicked => { root.preset_clicked(2); }
+                                }
+                                PresetPill {
+                                    horizontal-stretch: 1;
+                                    label: root.recommended_preset == 3 ? "★ " + root.t_preset_data : root.t_preset_data;
+                                    icon_path: "M3,3h18v18H3V3z M5,7v4h6V7H5z M13,7v4h6V7H13z M5,13v6h6v-6H5z M13,13v6h6v-6H13z";
+                                    active: root.active_preset == 3;
+                                    clicked => { root.preset_clicked(3); }
+                                }
+                            }
+
+                            Text {
+                                text: root.t_preset_hint;
+                                font-size: 11.5px;
+                                color: #059669;
+                                wrap: word-wrap;
+                            }
+
+                            // Scrollable Options
+                            ScrollView {
+                                vertical-stretch: 1;
+                                VerticalLayout {
+                                    padding-right: 8px;
+                                    spacing: 4px;
+                                    alignment: start;
+
+                                    Text { text: root.t_sec1; font-size: 12.5px; font-weight: 700; color: #1D4ED8; }
+                                    CheckBox { text: root.t_chk_img; checked <=> root.opt_compress_images; toggled => { root.custom_option_changed(); } }
+
+                                    HorizontalLayout {
+                                        padding-left: 24px;
+                                        spacing: 10px;
+                                        alignment: start;
+                                        Text { text: root.t_lbl_dim; font-size: 12px; color: #334155; vertical-alignment: center; width: 155px; }
+                                        ComboBox {
+                                            width: 155px;
+                                            model: root.dim_choices;
+                                            current-index <=> root.opt_max_dim_idx;
+                                            selected(_) => { root.custom_option_changed(); }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        padding-left: 24px;
+                                        spacing: 10px;
+                                        alignment: start;
+                                        Text {
+                                            text: root.t_lbl_qual_prefix + " " + Math.round(root.opt_jpeg_quality) + "%";
+                                            font-size: 12px;
+                                            color: #334155;
+                                            vertical-alignment: center;
+                                            width: 155px;
+                                        }
+                                        Slider {
+                                            width: 200px;
+                                            minimum: 40;
+                                            maximum: 95;
+                                            step: 5;
+                                            value <=> root.opt_jpeg_quality;
+                                            changed(_) => { root.custom_option_changed(); }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        padding-left: 24px;
+                                        CheckBox { text: root.t_chk_png; checked <=> root.opt_convert_png; toggled => { root.custom_option_changed(); } }
+                                    }
+
+                                    Rectangle { height: 4px; }
+                                    Text { text: root.t_sec2; font-size: 12.5px; font-weight: 700; color: #1D4ED8; }
+                                    CheckBox { text: root.t_chk_phantom; checked <=> root.opt_rm_phantom; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_shapes; checked <=> root.opt_rm_shapes; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_drawings; checked <=> root.opt_rm_drawings; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_controls; checked <=> root.opt_rm_controls; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_ole; checked <=> root.opt_rm_ole; toggled => { root.custom_option_changed(); } }
+
+                                    Rectangle { height: 4px; }
+                                    Text { text: root.t_sec3; font-size: 12.5px; font-weight: 700; color: #1D4ED8; }
+                                    CheckBox { text: root.t_chk_trim; checked <=> root.opt_trim_cells; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_styles; checked <=> root.opt_clean_styles; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_strings; checked <=> root.opt_clean_strings; toggled => { root.custom_option_changed(); } }
+
+                                    Rectangle { height: 4px; }
+                                    Text { text: root.t_sec4; font-size: 12.5px; font-weight: 700; color: #1D4ED8; }
+                                    CheckBox { text: root.t_chk_names; checked <=> root.opt_clean_names; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_printer; checked <=> root.opt_clean_printer; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_calc; checked <=> root.opt_clean_calc; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_cxml; checked <=> root.opt_clean_cxml; toggled => { root.custom_option_changed(); } }
+                                    CheckBox { text: root.t_chk_comments; checked <=> root.opt_rm_comments; toggled => { root.custom_option_changed(); } }
+                                }
+                            }
+
+                            // Action Footer Box
+                            Rectangle {
+                                vertical-stretch: 0;
+                                background: #F8FAFC;
+                                border-radius: 9px;
+                                border-width: 1px;
+                                border-color: #E2E8F0;
+
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 8px;
+
+                                    Text {
+                                        text: root.status_text;
+                                        font-size: 12px;
+                                        color: #475569;
+                                        overflow: elide;
+                                    }
+                                    FluentProgress { progress: root.single_progress; }
+                                    if root.result_banner_text != "": Text {
+                                        text: root.result_banner_text;
+                                        font-size: 12.5px;
+                                        font-weight: 700;
+                                        color: #059669;
+                                        wrap: word-wrap;
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        ActionBtn {
+                                            horizontal-stretch: 1;
+                                            label: root.t_btn_run;
+                                            icon_path: "M8,5v14l11-7z";
+                                            bg: #107C41;
+                                            bg_hover: #0B6333;
+                                            enabled: root.has_file && !root.is_busy;
+                                            clicked => { root.run_single_clicked(); }
+                                        }
+                                        ActionBtn {
+                                            label: root.t_btn_open_file;
+                                            icon_path: "M19,19H5V5h7V3H5C3.9,3 3,3.9 3,5v14c0,1.1 0.9,2 2,2h14c1.1,0 2-0.9 2-2v-7h-2V19z M14,3v2h3.59l-9.83,9.83 1.41,1.41L19,6.41V10h2V3H14z";
+                                            bg: #F1F5F9;
+                                            bg_hover: #E2E8F0;
+                                            fg: #1E293B;
+                                            border_col: #CBD5E1;
+                                            border_w: 1px;
+                                            enabled: root.has_output && !root.is_busy;
+                                            clicked => { root.open_output_file_clicked(); }
+                                        }
+                                        ActionBtn {
+                                            label: root.t_btn_open_folder;
+                                            icon_path: "M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2-0.9 2-2V8c0-1.1-0.9-2-2-2h-8l-2-2z";
+                                            bg: #F1F5F9;
+                                            bg_hover: #E2E8F0;
+                                            fg: #1E293B;
+                                            border_col: #CBD5E1;
+                                            border_w: 1px;
+                                            enabled: root.has_output && !root.is_busy;
+                                            clicked => { root.open_output_folder_clicked(); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------------- VIEW 1: BATCH MODE ----------------
+            if root.active_tab == 1: VerticalLayout {
+                padding: 14px;
+                spacing: 12px;
+
+                Rectangle {
+                    height: 60px;
+                    background: #FFFFFF;
+                    border-radius: 11px;
+                    border-width: 1px;
+                    border-color: #E2E8F0;
+                    HorizontalLayout {
+                        padding: 12px;
+                        spacing: 10px;
+                        alignment: space-between;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            ActionBtn {
+                                label: root.t_batch_files;
+                                icon_path: "M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6V13z";
+                                bg: #2563EB; bg_hover: #1D4ED8;
+                                enabled: !root.is_busy;
+                                clicked => { root.batch_add_files_clicked(); }
+                            }
+                            ActionBtn {
+                                label: root.t_batch_folder;
+                                icon_path: "M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2-0.9 2-2V8c0-1.1-0.9-2-2-2h-8l-2-2z";
+                                bg: #2563EB; bg_hover: #1D4ED8;
+                                enabled: !root.is_busy;
+                                clicked => { root.batch_add_folder_clicked(); }
+                            }
+                            ActionBtn {
+                                label: root.t_batch_clear;
+                                icon_path: "M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2-0.9 2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z";
+                                bg: #F1F5F9; bg_hover: #E2E8F0; fg: #1E293B; border_col: #CBD5E1; border_w: 1px;
+                                enabled: !root.is_busy;
+                                clicked => { root.batch_clear_clicked(); }
+                            }
+                        }
+                        ActionBtn {
+                            label: root.t_batch_run;
+                            icon_path: "M8,5v14l11-7z";
+                            bg: #107C41; bg_hover: #0B6333;
+                            enabled: root.has_batch_files && !root.is_busy;
+                            clicked => { root.batch_run_clicked(); }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: #FFFFFF;
+                    border-radius: 11px;
+                    border-width: 1px;
+                    border-color: #E2E8F0;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Text { text: root.t_batch_preset; font-size: 13px; font-weight: 600; color: #0F172A; vertical-alignment: center; }
+                            PresetPill { width: 115px; label: root.t_preset_safe; icon_path: "M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16-1.26 9-6.45 9-12V5l-9-4z"; active: root.active_preset == 0; clicked => { root.preset_clicked(0); } }
+                            PresetPill { width: 115px; label: root.t_preset_bal; icon_path: "M3,17v2h6v-2H3z M3,5v2h10V5H3z M13,21v-2h8v-2h-8v-2h-2v6H13z"; active: root.active_preset == 1; clicked => { root.preset_clicked(1); } }
+                            PresetPill { width: 115px; label: root.t_preset_max; icon_path: "M7,2v11h3v9l7-12h-4l4-8z"; active: root.active_preset == 2; clicked => { root.preset_clicked(2); } }
+                            PresetPill { width: 120px; label: root.t_preset_data; icon_path: "M3,3h18v18H3V3z"; active: root.active_preset == 3; clicked => { root.preset_clicked(3); } }
+                        }
+                        Rectangle {
+                            vertical-stretch: 1;
+                            background: #0F172A;
+                            border-radius: 8px;
+                            ScrollView {
+                                width: 100%;
+                                height: 100%;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    Text {
+                                        text: root.batch_log_text;
+                                        font-family: "Consolas";
+                                        font-size: 12.5px;
+                                        color: #E2E8F0;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                FluentProgress { height: 11px; progress: root.batch_progress; }
+            }
+
+            // ---------------- VIEW 2: EXCEL UTILITIES (1 FILE BAR + 6 CARDS) ----------------
+            if root.active_tab == 2: VerticalLayout {
+                padding: 14px;
+                spacing: 12px;
+
+                // 1 Single Shared File Bar
+                Rectangle {
+                    height: 60px;
+                    background: #FFFFFF;
+                    border-radius: 11px;
+                    border-width: 1px;
+                    border-color: #E2E8F0;
+                    drop-shadow-blur: 10px;
+                    drop-shadow-offset-y: 2px;
+                    drop-shadow-color: #0F172A12;
+
+                    HorizontalLayout {
+                        padding: 12px;
+                        spacing: 14px;
+                        ActionBtn {
+                            label: root.t_btn_pick;
+                            icon_path: "M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2-0.9 2-2V8c0-1.1-0.9-2-2-2h-8l-2-2z";
+                            bg: #2563EB; bg_hover: #1D4ED8;
+                            enabled: !root.is_busy;
+                            clicked => { root.pick_file_clicked(); }
+                        }
+                        Text {
+                            text: root.tool_file_status;
+                            color: root.has_file ? #107C41 : #64748B;
+                            font-size: 13px;
+                            font-weight: root.has_file ? 600 : 400;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                // 6 Pastel-Badge Tool Cards (2x3)
+                VerticalLayout {
+                    vertical-stretch: 0;
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        ToolCard {
+                            horizontal-stretch: 1;
+                            title: root.t_tool_title_0; desc: root.t_tool_desc_0; btn_label: root.t_tool_btn_0;
+                            icon_path: "M14,4l2.29,2.29-2.88,2.88 1.42,1.42 2.88-2.88L20,10V4H14z M10,4H4v6l2.29-2.29 4.71,4.7V20h2v-8.41l-5.29-5.3L10,4z";
+                            badge_bg: #ECFDF5; badge_fg: #107C41;
+                            enabled: root.has_file && !root.is_busy;
+                            clicked => { root.run_tool_clicked(0); }
+                        }
+                        ToolCard {
+                            horizontal-stretch: 1;
+                            title: root.t_tool_title_1; desc: root.t_tool_desc_1; btn_label: root.t_tool_btn_1;
+                            icon_path: "M19,9h-4V3H9v6H5l7,7 7-7z M5,18v2h14v-2H5z";
+                            badge_bg: #FEF3C7; badge_fg: #D97706;
+                            enabled: root.has_file && !root.is_busy;
+                            clicked => { root.run_tool_clicked(1); }
+                        }
+                        ToolCard {
+                            horizontal-stretch: 1;
+                            title: root.t_tool_title_2; desc: root.t_tool_desc_2; btn_label: root.t_tool_btn_2;
+                            icon_path: "M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5z M12,17c-2.76,0-5-2.24-5-5s2.24-5 5-5 5,2.24 5,5-2.24,5-5,5z M12,9c-1.66,0-3,1.34-3,3s1.34,3 3,3 3-1.34 3-3-1.34-3-3-3z";
+                            badge_bg: #F3E8FF; badge_fg: #7C3AED;
+                            enabled: root.has_file && !root.is_busy;
+                            clicked => { root.run_tool_clicked(2); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        ToolCard {
+                            horizontal-stretch: 1;
+                            title: root.t_tool_title_3; desc: root.t_tool_desc_3; btn_label: root.t_tool_btn_3;
+                            icon_path: "M19,3H5C3.9,3 3,3.9 3,5v14c0,1.1 0.9,2 2,2h14c1.1,0 2-0.9 2-2V5C21,3.9 20.1,3 19,3z M17,15H7v-2h10V15z M17,11H7V9h10V11z";
+                            badge_bg: #E0F2FE; badge_fg: #0891B2;
+                            enabled: root.has_file && !root.is_busy;
+                            clicked => { root.run_tool_clicked(3); }
+                        }
+                        ToolCard {
+                            horizontal-stretch: 1;
+                            title: root.t_tool_title_4; desc: root.t_tool_desc_4; btn_label: root.t_tool_btn_4;
+                            icon_path: "M17,7h-4v1.9h4c1.71,0 3.1,1.39 3.1,3.1 0,1.43-0.98,2.63-2.31,2.98l1.46,1.46C20.88,15.61 22,13.95 22,12 22,9.24 19.76,7 17,7z M2,4.27l3.11,3.11C3.29,8.12 2,9.91 2,12c0,2.76 2.24,5 5,5h4v-1.9H7c-1.71,0-3.1-1.39-3.1-3.1 0-1.59 1.21-2.9 2.76-3.07L8.73,11H8v2h2.73L13,15.27V17h1.73l4.01,4.01 1.41-1.41L3.41,2.86 2,4.27z";
+                            badge_bg: #FEE2E2; badge_fg: #DC2626;
+                            enabled: root.has_file && !root.is_busy;
+                            clicked => { root.run_tool_clicked(4); }
+                        }
+                        ToolCard {
+                            horizontal-stretch: 1;
+                            title: root.t_tool_title_5; desc: root.t_tool_desc_5; btn_label: root.t_tool_btn_5;
+                            icon_path: "M17,20.41L18.41,19 15,15.59 13.59,17 17,20.41z M7.5,8H11v5.59L5.59,19 7,20.41l6-6V8h3.5L12,3.5 7.5,8z";
+                            badge_bg: #DBEAFE; badge_fg: #2563EB;
+                            is_blue: true;
+                            enabled: !root.is_busy;
+                            clicked => { root.run_tool_clicked(5); }
+                        }
+                    }
+                }
+
+                // Tool Log Console
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: #FFFFFF;
+                    border-radius: 11px;
+                    border-width: 1px;
+                    border-color: #E2E8F0;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text { text: root.t_tools_log_hdr; font-size: 13px; font-weight: 700; color: #0F172A; vertical-alignment: center; }
+                            ActionBtn {
+                                label: root.t_tool_open_out;
+                                icon_path: "M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2-0.9 2-2V8c0-1.1-0.9-2-2-2h-8l-2-2z";
+                                bg: #F1F5F9; bg_hover: #E2E8F0; fg: #1E293B; border_col: #CBD5E1; border_w: 1px;
+                                btn_height: 32px;
+                                enabled: root.has_tool_output && !root.is_busy;
+                                clicked => { root.tool_open_output_clicked(); }
+                            }
+                        }
+                        Rectangle {
+                            vertical-stretch: 1;
+                            background: #0F172A;
+                            border-radius: 8px;
+                            ScrollView {
+                                width: 100%;
+                                height: 100%;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    Text {
+                                        text: root.tool_log_text;
+                                        font-family: "Consolas";
+                                        font-size: 12.5px;
+                                        color: #E2E8F0;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ==================== FOOTER BAR ====================
+        Rectangle {
+            height: 34px;
+            background: #FFFFFF;
+            Rectangle { y: 0px; height: 1px; width: parent.width; background: #E2E8F0; }
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                Text {
+                    text: root.t_footer;
+                    font-size: 12px;
+                    color: #64748B;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
