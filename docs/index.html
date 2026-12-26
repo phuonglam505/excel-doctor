@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Doctor v5.0 — Sửa lỗi, Giảm dung lượng &amp; 6 Tiện ích Excel toàn diện</title>
+  <meta name="description" content="Chẩn đoán nguyên nhân làm file Excel bị nặng (.xlsx / .xlsm), giảm dung lượng 80–95% trong 0.23 giây cùng bộ 6 tiện ích OOXML toàn diện. 100% offline, miễn phí, hỗ trợ 8 ngôn ngữ (Rust + Slint &amp; .NET WPF Win 7–11)." />
+  <meta name="author" content="Hồ Phương Lâm" />
+  <meta name="theme-color" content="#07130E" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://phuonglam505.github.io/excel-doctor/" />
+  <meta property="og:title" content="Excel Doctor v5.0 — Sửa lỗi &amp; Tối ưu file Excel bị nặng giảm 80–95%" />
+  <meta property="og:description" content="Nén ảnh đa luồng, xóa Phantom Objects 0×0, cắt Ghost cells, dọn Styles rác &amp; 6 tiện ích Excel 1-click. Portable 1 file .exe, 100% offline." />
+  <meta property="og:image" content="https://phuonglam505.github.io/excel-doctor/images/hero-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <a href="https://phuonglam505.github.io/" class="hub-pill" title="Quay về trang tổng quát các phần mềm của lamhp">
+          <span>← Kho phần mềm</span>
+        </a>
+        <a href="#top" class="brand">
+          <img src="images/logo.png" alt="Logo Excel Doctor" width="38" height="38" />
+          <div class="brand-text">
+            <strong>Excel Doctor</strong>
+            <span>v5.0.0 · Rust &amp; .NET WPF</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#chan-doan">Chế độ tối ưu</a>
+        <a href="#tien-ich">6 Tiện ích</a>
+        <a href="#giao-dien">Giao diện</a>
+        <a href="#so-sanh">So sánh bản</a>
+        <a href="#tai-ve">Tải về</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/phuonglam505/excel-doctor" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">GitHub</a>
+        <a href="#tai-ve" class="btn btn-primary btn-sm">Tải miễn phí</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Mở menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <a href="https://phuonglam505.github.io/">← Trang tổng quát (phuonglam505.github.io)</a>
+      <a href="#chan-doan">4 Chế độ Đề xuất Thông minh</a>
+      <a href="#tien-ich">Bộ 6 Tiện ích Excel 1-click</a>
+      <a href="#giao-dien">Hình ảnh thực tế</a>
+      <a href="#so-sanh">So sánh bản Rust vs .NET WPF</a>
+      <a href="#tai-ve">Tải về miễn phí</a>
+      <a href="https://github.com/phuonglam505/excel-doctor" target="_blank" rel="noopener">Mã nguồn GitHub ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge-row">
+            <span class="pill pill-emerald"><span class="dot"></span> Phiên bản v5.0.0 · Giấy phép MIT</span>
+            <span class="pill pill-amber">8 Ngôn ngữ (VI | EN)</span>
+          </div>
+
+          <h1>
+            Sửa Lỗi File Excel Bị Nặng<br />
+            <span class="text-accent">Giảm 80–95% Dung Lượng</span> Trong 0.23 Giây
+          </h1>
+
+          <p class="hero-desc">
+            Chẩn đoán chính xác nguyên nhân làm file <code>.xlsx</code> / <code>.xlsm</code> mở chậm, treo máy và dọn sạch tự động đa luồng cùng bộ <strong>6 tiện ích OOXML toàn diện</strong>. Chạy ngay 1 file <code>.exe</code>, <strong>100% offline</strong>, không bao giờ ghi đè file gốc.
+          </p>
+
+          <div class="hero-cta">
+            <a href="https://github.com/phuonglam505/excel-doctor/releases/download/v5.0.0/ExcelDoctor-v5.0-Rust-Win10-11.exe" class="btn btn-primary btn-lg">
+              <span>Tải bản Rust v5.0 (Win 10/11)</span>
+              <small>18.1 MB</small>
+            </a>
+            <a href="https://github.com/phuonglam505/excel-doctor/releases/download/v5.0.0/ExcelDoctor-v4.0-NET-Win7-11.exe" class="btn btn-outline btn-lg">
+              <span>Tải bản Win 7–11 (.NET)</span>
+              <small>66.6 MB</small>
+            </a>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi">
+              <strong>0.23s</strong>
+              <span>Tốc độ lõi Rust đa luồng</span>
+            </div>
+            <div class="kpi">
+              <strong>-86.9%</strong>
+              <span>Giảm từ 7.30 MB → 0.96 MB</span>
+            </div>
+            <div class="kpi">
+              <strong>100% Offline</strong>
+              <span>Không ghi đè file gốc</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive App Preview Stage -->
+        <div class="hero-stage">
+          <div class="stage-card">
+            <div class="stage-tabs" role="tablist" aria-label="Chọn màn hình xem trước">
+              <button class="stage-tab active" role="tab" aria-selected="true" data-view="dashboard">Chẩn đoán (v5.0)</button>
+              <button class="stage-tab" role="tab" aria-selected="false" data-view="utilities">6 Tiện ích</button>
+              <button class="stage-tab" role="tab" aria-selected="false" data-view="wpf">Win 7–11 (.NET)</button>
+            </div>
+            <div class="stage-frame">
+              <img id="stageImg" src="images/showcase-dashboard.png" alt="Giao diện Excel Doctor v5.0 Rust + Slint" />
+            </div>
+            <div class="stage-bar">
+              <div>
+                <strong id="stageTitle">Chẩn đoán OOXML &amp; Tối ưu thông minh (Rust v5.0)</strong>
+                <p id="stageDesc">Đọc cấu trúc OOXML vào RAM, vẽ biểu đồ tỷ trọng dung lượng và xử lý song song đa nhân CPU.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="stageZoomBtn">Phóng to</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Root Causes + Interactive 4 Smart Presets -->
+    <section class="section" id="chan-doan">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Phân tích sâu cấu trúc OOXML</span>
+          <h2>4 Chế Độ Đề Xuất Thông Minh (Smart Presets)</h2>
+          <p>Bấm chọn từng chế độ để xem Excel Doctor tự động làm sạch những thành phần rác nào và mức tiết kiệm dung lượng thực tế trên file mẫu 7.30 MB.</p>
+        </div>
+
+        <div class="preset-shell">
+          <div class="preset-tabs" role="tablist" aria-label="Chọn chế độ tối ưu">
+            <button class="preset-tab" role="tab" aria-selected="false" data-preset="safe">
+              <strong>🛡️ An toàn (Safe)</strong>
+              <span>Giữ 100% ảnh &amp; Shapes</span>
+            </button>
+            <button class="preset-tab active" role="tab" aria-selected="true" data-preset="balanced">
+              <strong>⚖️ Cân bằng (Khuyên dùng)</strong>
+              <span>Nén ảnh 1600px, giữ Alpha PNG</span>
+            </button>
+            <button class="preset-tab" role="tab" aria-selected="false" data-preset="max">
+              <strong>⚡ Siêu nhẹ (Max Shrink)</strong>
+              <span>Giảm tối đa, vẫn giữ Charts</span>
+            </button>
+            <button class="preset-tab" role="tab" aria-selected="false" data-preset="data">
+              <strong>📊 Chỉ giữ bảng (Data Only)</strong>
+              <span>Chỉ giữ dữ liệu &amp; công thức</span>
+            </button>
+          </div>
+
+          <div class="preset-body">
+            <div class="preset-info">
+              <span class="preset-tag" id="presetTag">Cân bằng · Khuyên dùng cho đa số báo cáo</span>
+              <h3 id="presetTitle">Nén ảnh thông minh 1600px (75% JPEG) &amp; Dọn sạch rác OOXML</h3>
+              <p id="presetSummary">Tự động chuyển ảnh PNG/BMP/TIFF không trong suốt sang JPEG và bảo toàn 100% logo nền trong suốt (Alpha PNG), đồng thời cắt bỏ Ghost cells, Styles rác và Phantom Objects 0×0.</p>
+              <ul class="preset-checks" id="presetChecks"></ul>
+            </div>
+
+            <div class="preset-meter">
+              <div class="meter-head">
+                <span>File kiểm thử thực tế (7.30 MB)</span>
+                <strong class="text-accent" id="presetSaveBadge">-84%</strong>
+              </div>
+              <div class="bar-group">
+                <div class="bar-row">
+                  <span>Trước tối ưu</span>
+                  <strong>7.30 MB</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-before" style="width: 100%"></div></div>
+
+                <div class="bar-row">
+                  <span>Sau Excel Doctor</span>
+                  <strong id="presetAfterSize">1.15 MB</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-after" id="presetBarAfter" style="width: 16%"></div></div>
+              </div>
+              <div class="meter-note" id="presetGuarantee">
+                ✓ Bảo toàn 100% công thức, biểu đồ (Charts), nền trong suốt PNG và lưu sang file mới <code>_fixed.xlsx</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Hidden Culprits -->
+        <div class="culprit-grid">
+          <div class="culprit-card">
+            <span class="culprit-code">xl/media</span>
+            <h4>Ảnh 4K / PNG quá nặng</h4>
+            <p>Chiếm 90–98% dung lượng file. Nén song song toàn bộ nhân CPU bằng Rayon / WIC.</p>
+          </div>
+          <div class="culprit-card">
+            <span class="culprit-code">0×0 Shapes</span>
+            <h4>Đối tượng ẩn (Phantom)</h4>
+            <p>Hàng nghìn Shape/TextBox vô hình bị nhân bản khi copy-paste gây giật lag khi cuộn.</p>
+          </div>
+          <div class="culprit-card">
+            <span class="culprit-code">Ghost Cells</span>
+            <h4>Vùng định dạng trống thừa</h4>
+            <p>Hàng trăm nghìn dòng/cột trống do tô màu hoặc kẻ viền lố làm thanh cuộn bé tí.</p>
+          </div>
+          <div class="culprit-card">
+            <span class="culprit-code">styles.xml</span>
+            <h4>Phình bảng định dạng</h4>
+            <p>Trùng lặp hàng nghìn cellXfs rác gây lỗi <em>"Too many different cell formats"</em>.</p>
+          </div>
+          <div class="culprit-card">
+            <span class="culprit-code">OLE / #REF!</span>
+            <h4>Nhúng ẩn &amp; Names hỏng</h4>
+            <p>Gỡ sạch OLE Embeddings, Defined Names <code>#REF!</code>, <code>printerSettings</code> và <code>CustomXML</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Excel Utilities -->
+    <section class="section section-alt" id="tien-ich">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Chọn file 1 lần · Thực thi 1-click</span>
+          <h2>Bộ 6 Tiện Ích Excel Toàn Diện &amp; Xử Lý Hàng Loạt</h2>
+          <p>Ngoài sửa lỗi file nặng và Batch Mode (quét cả thư mục), Excel Doctor tích hợp sẵn 6 công cụ văn phòng thường dùng nhất mà không cần mở Microsoft Excel.</p>
+        </div>
+
+        <div class="tools-grid">
+          <article class="tool-card">
+            <span class="tool-num">01</span>
+            <h3>Tách từng Sheet thành file riêng</h3>
+            <p>Xuất mỗi Worksheet thành một file <code>.xlsx</code> độc lập — giữ nguyên 100% styles, hình ảnh, Charts &amp; công thức vào thư mục <code>_sheets</code>.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-num">02</span>
+            <h3>Trích xuất Media &amp; OLE Embeddings</h3>
+            <p>Xuất toàn bộ hình ảnh (<code>xl/media</code>) và tài liệu nhúng (PDF, Word, Excel trong <code>xl/embeddings</code>) ra thư mục riêng tức thì.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-num">03</span>
+            <h3>Hiện toàn bộ Sheet ẩn (Unhide All)</h3>
+            <p>Gỡ đồng loạt cả trạng thái <code>hidden</code> lẫn <code>veryHidden</code> — các trang tính ẩn sâu mà menu chuột phải của Excel thường không hiện.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-num">04</span>
+            <h3>Chuyển Công thức → Giá trị</h3>
+            <p>Gỡ thẻ công thức (<code>&lt;f&gt;</code>) và <code>externalLinks</code>, giữ nguyên 100% giá trị hiển thị (<code>&lt;v&gt;</code>) giúp mở file báo cáo tức thì.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-num">05</span>
+            <h3>Xóa toàn bộ Siêu liên kết</h3>
+            <p>Gỡ sạch <code>&lt;hyperlinks&gt;</code> và liên kết <code>.rels</code> thừa trên mọi sheet trong khi vẫn giữ nguyên nội dung chữ trong ô.</p>
+          </article>
+          <article class="tool-card">
+            <span class="tool-num">06</span>
+            <h3>Gộp nhiều Workbook thành 1 file</h3>
+            <p>Hợp nhất tất cả Worksheet từ nhiều file Excel thành 1 Workbook duy nhất, tự đồng bộ <code>sharedStrings</code> và định dạng ngày tháng.</p>
+          </article>
+        </div>
+
+        <div class="lang-banner">
+          <div>
+            <strong>Hỗ trợ sẵn 8 ngôn ngữ quốc tế</strong>
+            <span>Chuyển đổi tức thì ở góc trên bên phải phần mềm, tự ghi nhớ lựa chọn:</span>
+          </div>
+          <div class="lang-chips">
+            <span>Tiếng Việt</span><span>English</span><span>中文 (简体)</span><span>日本語</span>
+            <span>한국어</span><span>Français</span><span>Deutsch</span><span>Español</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Workflow & Gallery -->
+    <section class="section" id="giao-dien">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Cơ chế hoạt động &amp; Ảnh thực tế</span>
+          <h2>Minh Họa Quy Trình &amp; Giao Diện Phần Mềm</h2>
+          <p>Nhấp vào bất kỳ ảnh nào để phóng to độ phân giải đầy đủ.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="gallery-card gallery-wide" data-lightbox="images/workflow-illustration.jpg" data-caption="Cơ chế xử lý OOXML trong RAM của Excel Doctor — đọc tuần tự 1 lần, chạy mượt ngay cả qua ổ mạng LAN và bảo toàn 100% công thức, biểu đồ.">
+            <img src="images/workflow-illustration.jpg" alt="Cơ chế hoạt động của Excel Doctor" loading="lazy" />
+            <figcaption>
+              <strong>Cơ chế xử lý OOXML an toàn trong RAM</strong>
+              <span>Chạy mượt cả qua mạng LAN (X:\...) · Bảo toàn công thức &amp; biểu đồ</span>
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-card" data-lightbox="images/showcase-utilities.png" data-caption="Tab 6 Tiện ích Excel toàn diện trên Excel Doctor v5.0 (Rust + Slint) — chọn file 1 lần, thực thi 1-click.">
+            <img src="images/showcase-utilities.png" alt="Excel Doctor v5.0 - Tab 6 Tiện ích" loading="lazy" />
+            <figcaption>
+              <strong>Tab 6 Tiện ích Excel 1-click</strong>
+              <span>Tách sheet · Trích xuất Media · Unhide All · Values · Gộp file</span>
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-card" data-lightbox="images/showcase-wpf-win7.png" data-caption="Phiên bản Excel Doctor v4.0 (.NET WPF Self-Contained) — tương thích Windows 7 SP1 / 8 / 10 / 11 với chữ ClearType PerMonitorV2 siêu nét.">
+            <img src="images/showcase-wpf-win7.png" alt="Excel Doctor v4.0 .NET WPF Windows 7-11" loading="lazy" />
+            <figcaption>
+              <strong>Phiên bản .NET WPF v4.0 (Win 7–11)</strong>
+              <span>Đính kèm sẵn toàn bộ thư viện · Chữ ClearType sắc nét</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Benchmark & Download -->
+    <section class="section section-alt" id="so-sanh">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Đo kiểm thực tế trên file 7.30 MB</span>
+          <h2>So Sánh 2 Phiên Bản &amp; Tải Về</h2>
+          <p>Cả hai bản đều chạy độc lập 1 file <code>.exe</code> (Portable) — không cần cài đặt hay bổ sung runtime.</p>
+        </div>
+
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Tiêu chí đo kiểm</th>
+                <th class="col-rust">🚀 Rust + Slint (v5.0) — Khuyên dùng</th>
+                <th>🛡️ .NET WPF (v4.0) — Hỗ trợ Win 7</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Dung lượng file <code>.exe</code> độc lập</td>
+                <td class="col-rust"><strong>18.07 MB</strong> <em>(nhẹ hơn 3.7x)</em></td>
+                <td>66.63 MB <em>(gói sẵn .NET 6)</em></td>
+              </tr>
+              <tr>
+                <td>Thời gian lõi tối ưu (<code>--max</code>)</td>
+                <td class="col-rust"><strong>0.23 – 0.31 giây</strong></td>
+                <td>0.65 giây</td>
+              </tr>
+              <tr>
+                <td>Tổng thời gian khởi chạy + xuất file</td>
+                <td class="col-rust"><strong>0.59 giây</strong></td>
+                <td>1.88 giây</td>
+              </tr>
+              <tr>
+                <td>Dung lượng sau tối ưu (từ 7.30 MB)</td>
+                <td class="col-rust"><strong>0.96 MB (-86.9%)</strong></td>
+                <td>0.87 MB (-88.0%)</td>
+              </tr>
+              <tr>
+                <td>Hệ điều hành hỗ trợ</td>
+                <td class="col-rust">Windows 10 / 11 (64-bit)</td>
+                <td><strong>Windows 7 SP1 / 8 / 10 / 11 (64-bit)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Download Cards -->
+        <div class="download-grid" id="tai-ve">
+          <div class="dl-card dl-featured">
+            <span class="dl-badge">Khuyên dùng · Windows 10 / 11</span>
+            <h3>Excel Doctor v5.0 (Rust + Slint)</h3>
+            <p>Siêu nhẹ (~18.1 MB), khởi động tức thì, tốc độ xử lý nhanh gấp ~3 lần, giao diện Fluent 60 FPS với GPU + Software fallback.</p>
+            <div class="dl-actions">
+              <a href="https://github.com/phuonglam505/excel-doctor/releases/download/v5.0.0/ExcelDoctor-v5.0-Rust-Win10-11.exe" class="btn btn-primary btn-lg">
+                <span>Tải bản Rust v5.0 (.exe)</span>
+                <small>18.1 MB</small>
+              </a>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <span class="dl-badge badge-slate">Tương thích máy cũ · Win 7 / 8 / 10 / 11</span>
+            <h3>Excel Doctor v4.0 (.NET WPF)</h3>
+            <p>Bản Self-Contained (~66.6 MB) chạy tốt trên cả Windows 7 SP1 &amp; Windows 8, chữ ClearType DPI PerMonitorV2 siêu nét.</p>
+            <div class="dl-actions">
+              <a href="https://github.com/phuonglam505/excel-doctor/releases/download/v5.0.0/ExcelDoctor-v4.0-NET-Win7-11.exe" class="btn btn-outline btn-lg">
+                <span>Tải bản Win 7–11 (.exe)</span>
+                <small>66.6 MB</small>
+              </a>
+              <a href="https://github.com/phuonglam505/excel-doctor/releases" target="_blank" rel="noopener" class="btn btn-ghost">Tất cả bản phát hành ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo.png" alt="Excel Doctor" width="36" height="36" />
+        <div>
+          <strong>Excel Doctor</strong>
+          <p>Tác giả: <strong>Hồ Phương Lâm</strong> · <a href="mailto:hophuonglam@outlook.com">hophuonglam@outlook.com</a> · MIT License</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://phuonglam505.github.io/">Trang tổng quát lamhp</a>
+        <a href="https://phuonglam505.github.io/AmLichVietNam/">Âm Lịch Việt Nam</a>
+        <a href="https://phuonglam505.github.io/vn-file-renamer/">VN File Renamer</a>
+        <a href="https://github.com/phuonglam505/excel-doctor" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Đóng">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
